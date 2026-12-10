@@ -22,6 +22,7 @@ export const env = {
     pass: process.env.SMTP_PASS,
   },
   mailFrom: process.env.MAIL_FROM || 'Canchas Basket <no-reply@example.com>',
+  timezone: process.env.APP_TIMEZONE || 'America/Argentina/Buenos_Aires',
   frontendUrl: (process.env.FRONTEND_URL || 'http://localhost:5173').replace(/\/$/, ''),
 };
 
