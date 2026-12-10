@@ -11,6 +11,18 @@ export const env = {
     .split(',')
     .map((o) => o.trim())
     .filter(Boolean),
+
+  jwtSecret: process.env.JWT_SECRET,
+  jwtExpiresIn: process.env.JWT_EXPIRES_IN || '1d',
+
+  smtp: {
+    host: process.env.SMTP_HOST,
+    port: Number(process.env.SMTP_PORT) || 587, // configurable: 587, 465 o 2525
+    user: process.env.SMTP_USER,
+    pass: process.env.SMTP_PASS,
+  },
+  mailFrom: process.env.MAIL_FROM || 'Canchas Basket <no-reply@example.com>',
+  frontendUrl: (process.env.FRONTEND_URL || 'http://localhost:5173').replace(/\/$/, ''),
 };
 
 // Falla rápido al arrancar si falta una variable obligatoria

@@ -5,7 +5,7 @@ import { connectDB } from './config/db.js';
 // Punto de entrada: valida el entorno, conecta la BD y recién ahí escucha.
 async function start() {
   try {
-    assertEnv(['MONGO_URI']);
+    assertEnv(['MONGO_URI', 'JWT_SECRET']);
     await connectDB(env.mongoUri);
     app.listen(env.port, () => {
       console.log(`🚀 Servidor escuchando en http://localhost:${env.port} (${env.nodeEnv})`);
