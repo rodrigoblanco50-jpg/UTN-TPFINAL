@@ -1,0 +1,19 @@
+# Dependencias
+node_modules/
+
+# Variables de entorno (NUNCA subir claves)
+.env
+.env.local
+.env.*.local
+
+# Builds y logs
+dist/
+build/
+*.log
+npm-debug.log*
+
+# Sistema / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
