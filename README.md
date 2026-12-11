@@ -1,253 +1,236 @@
-# 🏀 Canchas Basket
+# Canchas Basket
 
-Aplicación web full stack para **reservar canchas de básquet**. Los usuarios se registran, verifican su cuenta por mail, consultan las canchas con su disponibilidad horaria y gestionan sus reservas. Los administradores dan de alta, editan y eliminan canchas y ven todas las reservas.
+Trabajo final de la UTN: una aplicación web para reservar canchas de básquet.
 
-Trabajo Final · UTN
+La idea es simple. Te registrás, confirmás tu cuenta desde el mail que te llega, elegís una cancha, mirás qué horarios están libres ese día y reservás. Después podés cambiar el horario, cancelar o borrar la reserva. Las canchas las cargan los administradores, que además pueden ver las reservas de todos.
 
-## 🔗 Despliegue
+El proyecto está dividido en dos partes dentro del mismo repositorio: un backend en Node con Express y MongoDB, y un frontend en React con Vite.
 
-| Parte | URL |
-|---|---|
-| Frontend (Vercel) | https://utn-tpfinal-rxeb.vercel.app |
-| Backend (Render) | https://utn-tpfinal.onrender.com |
-| Health check | https://utn-tpfinal.onrender.com/api/health |
-| Repositorio | https://github.com/rodrigoblanco50-jpg/UTN-TPFINAL |
+## Links
 
-> El backend en el plan gratuito de Render se "duerme" tras 15 minutos sin uso: la primera petición puede tardar ~50 segundos.
+- Aplicación: https://utn-tpfinal-rxeb.vercel.app
+- API: https://utn-tpfinal.onrender.com (estado en `/api/health`)
+- Repositorio: https://github.com/rodrigoblanco50-jpg/UTN-TPFINAL
 
----
+Ojo: el backend está en el plan gratuito de Render, que apaga el servicio después de 15 minutos sin uso. Si la página tarda en cargar las canchas la primera vez, es eso; en unos 50 segundos se despierta.
 
-## ✨ Funcionalidades
+## Qué se puede hacer
 
-- **Usuarios:** registro, verificación de email con link de activación (vence en 24 h, se puede reenviar), login con JWT y logout.
-- **Roles:** `user` (reserva canchas) y `admin` (además administra canchas y ve todas las reservas).
-- **Canchas (entidad relacionada):** CRUD completo, filtros (tipo, formato, superficie, disponibles, búsqueda por texto) y grilla de disponibilidad por día.
-- **Reservas (entidad principal):** CRUD completo + cancelación. Cada usuario solo ve, edita, cancela y elimina las propias.
-- **Reglas de negocio:** sin superposición de turnos, duración de 1 a 4 h, dentro del horario de la cancha, no en el pasado, hasta 60 días de anticipación, precio calculado por el servidor.
-- **UI responsiva** de 320 px a 2000 px, con estados de carga, error y vacío.
+Usuarios:
+- Registrarse y activar la cuenta con el link que llega por mail. El link vence a las 24 horas y se puede pedir uno nuevo.
+- Iniciar y cerrar sesión. Hasta no verificar el mail no se puede entrar.
 
-## 🛠️ Tecnologías
+Canchas:
+- Cualquiera puede ver el listado, filtrarlo (techada o descubierta, 3x3 o 5x5, solo disponibles, búsqueda por nombre o dirección) y ver el detalle con los horarios ocupados de cada día.
+- Solo un administrador puede crear, editar o eliminar canchas.
 
-| Backend | Frontend |
-|---|---|
-| Node.js 20+ · Express 5 | React 19 · Vite |
-| MongoDB Atlas · Mongoose | React Router |
-| JSON Web Token (jsonwebtoken) | Axios (con interceptores) |
-| bcrypt | CSS propio (sin frameworks) |
-| express-validator | Context API para la sesión |
-| nodemailer (Gmail / Brevo SMTP) | |
-| cors · dotenv · morgan | |
+Reservas:
+- Cada usuario puede crear reservas, verlas, editarlas, cancelarlas y eliminarlas, pero solo las suyas.
+- El administrador puede ver todas, filtradas por fecha o estado.
 
-## 📁 Estructura
+Al reservar, el sistema controla que el turno no se pise con otro, que dure entre 1 y 4 horas, que esté dentro del horario de la cancha, que no sea en el pasado y que no sea con más de 60 días de anticipación. El precio lo calcula el servidor según las horas y el precio de la cancha, y queda fijo aunque después cambie el precio.
+
+## Tecnologías
+
+Backend: Node.js (20 o superior), Express 5, MongoDB Atlas con Mongoose, jsonwebtoken, bcrypt, express-validator, nodemailer, cors, dotenv y morgan.
+
+Frontend: React 19, Vite, React Router y Axios. Los estilos son CSS propio, sin frameworks, y la sesión se maneja con Context API.
+
+## Cómo está organizado
 
 ```
 TP-FINAL UTN/
 ├── backend/
-│   ├── scripts/makeAdmin.js      # promueve un usuario a admin
+│   ├── scripts/makeAdmin.js      # convierte un usuario en admin
 │   └── src/
-│       ├── server.js             # valida el entorno, conecta la BD y levanta el servidor
-│       ├── app.js                # Express: middlewares, rutas y manejo de errores
-│       ├── config/               # env, conexión a MongoDB, CORS, nodemailer
-│       ├── routes/               # definen endpoints y su cadena de middlewares
-│       ├── controllers/          # solo request/response
+│       ├── server.js             # revisa las variables, conecta la BD y levanta el servidor
+│       ├── app.js                # arma Express: middlewares, rutas y manejo de errores
+│       ├── config/               # variables de entorno, MongoDB, CORS, nodemailer
+│       ├── routes/               # endpoints y qué middlewares pasa cada uno
+│       ├── controllers/          # reciben la request y devuelven la respuesta
 │       ├── services/             # lógica de negocio
-│       ├── repositories/         # ÚNICO acceso a la base de datos
+│       ├── repositories/         # el único lugar que toca la base de datos
 │       ├── models/               # esquemas de Mongoose (User, Court, Reservation)
-│       ├── middlewares/          # auth JWT, roles, validación, 404, errorHandler
+│       ├── middlewares/          # auth con JWT, roles, validación, 404 y errores
 │       ├── validators/           # reglas de express-validator
-│       └── utils/                # AppError, respuestas, tokens, fechas
+│       └── utils/                # AppError, formato de respuestas, tokens, fechas
 ├── frontend/
-│   ├── vercel.json               # redirige todas las rutas a index.html (SPA)
+│   ├── vercel.json               # hace que todas las rutas carguen index.html
 │   └── src/
-│       ├── api/                  # cliente axios + funciones por recurso
-│       ├── context/              # AuthContext (sesión)
-│       ├── components/           # Navbar, ProtectedRoute, cards, formularios...
+│       ├── api/                  # cliente de axios y funciones por recurso
+│       ├── context/              # AuthContext, la sesión del usuario
+│       ├── components/           # navbar, rutas protegidas, tarjetas, campos de formulario
 │       ├── pages/                # una por pantalla
-│       ├── utils/                # formato, errores, hook useAsync
+│       ├── utils/                # formatos, manejo de errores y el hook useAsync
 │       └── styles/index.css
-└── postman/                      # colección y environments
+└── postman/                      # colección y environments para probar la API
 ```
 
-### Arquitectura en capas (backend)
+El backend sigue una arquitectura en capas. Una petición entra por una ruta, pasa por los middlewares que correspondan (CORS, validación, autenticación, rol) y llega al controller. El controller no tiene lógica: le pasa los datos al service, que es donde están las reglas de negocio y los permisos, y el service usa el repository para leer o escribir en MongoDB.
 
-```
-request → route → [middlewares: CORS · validación · auth JWT · rol] → controller → service → repository → MongoDB
-                                                                             ↓ (throw AppError)
-                                                                        errorHandler → respuesta JSON
-```
+Si algo sale mal en cualquier punto, se lanza un `AppError` con su código HTTP y lo atrapa un único `errorHandler`, que arma la respuesta. Ese mismo handler también traduce los errores de Mongoose, de JWT y los de JSON mal formado a códigos que tengan sentido.
 
-- **controllers:** leen la request, llaman al service y responden. No tienen lógica.
-- **services:** reglas de negocio y permisos (superposición, dueño de la reserva, etc.).
-- **repositories:** el único lugar que usa los modelos de Mongoose.
-- **errorHandler:** todo error termina ahí. Los errores esperados son `AppError` con su código HTTP; también traduce errores de Mongoose, JWT y JSON mal formado.
+## Modelo de datos
 
-## 🗃️ Modelo de datos
+Hay tres colecciones:
 
-```
-User 1 ──── N Reservation N ──── 1 Court
-  │                                  │
-  └──────────── 1 ── N (createdBy) ──┘
-```
+- User: `name`, `email` (único), `password` (guardada con bcrypt y nunca se devuelve), `role` (`user` o `admin`), `isVerified`, y el token de verificación guardado como hash, con su fecha de vencimiento.
+- Court: `name`, `address`, `type` (`indoor` / `outdoor`), `surface` (`parquet` / `cemento` / `sintetico`), `format` (`3x3` / `5x5`), `pricePerHour`, `openingHour`, `closingHour`, `imageUrl`, `isActive` y `createdBy`, que apunta al admin que la cargó.
+- Reservation: `court` y `user` (referencias a Court y User), `date` en formato `YYYY-MM-DD`, `startHour`, `endHour`, `players`, `notes`, `totalPrice` y `status` (`confirmed` o `cancelled`).
 
-| Modelo | Campos principales |
-|---|---|
-| **User** | `name`, `email` (único), `password` (hash bcrypt, oculto), `role` (`user`/`admin`), `isVerified`, `verificationToken` (hash SHA-256) + `verificationTokenExpires` |
-| **Court** | `name`, `address`, `type` (`indoor`/`outdoor`), `surface` (`parquet`/`cemento`/`sintetico`), `format` (`3x3`/`5x5`), `pricePerHour`, `openingHour`, `closingHour`, `imageUrl`, `isActive`, `createdBy` → User |
-| **Reservation** | `court` → Court, `user` → User, `date` (`YYYY-MM-DD`), `startHour`, `endHour`, `players`, `notes`, `totalPrice`, `status` (`confirmed`/`cancelled`) |
+Un usuario puede tener muchas reservas y una cancha también. Las relaciones se completan con `populate()` en los repositorios.
 
-Las relaciones se resuelven con `populate()` en los repositorios.
+Elegí guardar la fecha como texto y las horas como números enteros para evitar problemas de zona horaria: Render corre en UTC y las canchas están en Argentina.
 
----
+## Instalación
 
-## 🚀 Instalación y ejecución local
+Hace falta Node.js 20 o superior y una base de MongoDB, ya sea en Atlas (tiene plan gratis) o instalada en la compu.
 
-### Requisitos
-- Node.js 20 o superior
-- Una base MongoDB: **MongoDB Atlas** (gratis) o MongoDB instalado localmente
-
-### 1. Clonar
+Clonar el repositorio:
 ```bash
-git clone <URL-DEL-REPO>
-cd "TP-FINAL UTN"
+git clone https://github.com/rodrigoblanco50-jpg/UTN-TPFINAL.git
+cd UTN-TPFINAL
 ```
 
-### 2. Backend
+Backend:
 ```bash
 cd backend
 npm install
 cp .env.example .env     # en Windows: copy .env.example .env
-# completar las variables (ver tabla abajo)
-npm run dev              # http://localhost:3000
+# completar las variables (están explicadas más abajo)
+npm run dev              # queda en http://localhost:3000
 ```
 
-### 3. Frontend (en otra terminal)
+Frontend, en otra terminal:
 ```bash
 cd frontend
 npm install
 cp .env.example .env     # en Windows: copy .env.example .env
-npm run dev              # http://localhost:5173
+npm run dev              # queda en http://localhost:5173
 ```
 
-### 4. Crear un administrador
-Registrate desde la web, verificá el email y luego:
+### Crear un administrador
+
+Por seguridad, la API no permite elegir el rol al registrarse: todos los usuarios nuevos son `user`. Para tener un admin, primero hay que registrarse y verificar el mail desde la web, y después correr:
+
 ```bash
 cd backend
 npm run make-admin -- tu-email@ejemplo.com
 ```
-> Por seguridad, el rol admin **nunca** se puede asignar desde la API: el registro siempre crea usuarios `user`.
 
 ### Scripts
 
-| Carpeta | Comando | Descripción |
+En `backend`:
+- `npm run dev`: levanta el servidor y lo reinicia solo cuando cambia el código.
+- `npm start`: levanta el servidor (es el que usa Render).
+- `npm run make-admin -- <email>`: convierte un usuario en admin.
+
+En `frontend`:
+- `npm run dev`: servidor de desarrollo de Vite.
+- `npm run build`: genera la versión de producción en `dist/`.
+- `npm run lint`: revisa el código con oxlint.
+
+## Variables de entorno
+
+Los archivos `.env` no se suben al repositorio (están en el `.gitignore`). En cada carpeta hay un `.env.example` con todas las variables.
+
+### Backend
+
+| Variable | Para qué sirve | Ejemplo |
 |---|---|---|
-| backend | `npm run dev` | servidor con recarga automática (`node --watch`) |
-| backend | `npm start` | servidor en modo producción |
-| backend | `npm run make-admin -- <email>` | promueve un usuario a admin |
-| frontend | `npm run dev` | servidor de desarrollo de Vite |
-| frontend | `npm run build` | build de producción en `dist/` |
-| frontend | `npm run lint` | linter (oxlint) |
+| `PORT` | Puerto del servidor. En Render no hace falta, lo pone solo. | `3000` |
+| `NODE_ENV` | `development` o `production` | `development` |
+| `APP_TIMEZONE` | Zona horaria para saber qué turnos ya pasaron | `America/Argentina/Buenos_Aires` |
+| `MONGO_URI` | Conexión a MongoDB (obligatoria) | `mongodb+srv://usuario:clave@cluster0.xxxx.mongodb.net/canchas_basket` |
+| `CORS_ORIGINS` | Desde qué páginas se acepta la API, separadas por coma | `http://localhost:5173,https://mi-app.vercel.app` |
+| `JWT_SECRET` | Clave para firmar los tokens (obligatoria) | se genera con el comando de abajo |
+| `JWT_EXPIRES_IN` | Cuánto dura la sesión | `1d` |
+| `SMTP_HOST` | Servidor de mail | `smtp-relay.brevo.com` o `smtp.gmail.com` |
+| `SMTP_PORT` | Puerto del servidor de mail (587, 465 o 2525) | `587` |
+| `SMTP_USER` | Usuario SMTP | |
+| `SMTP_PASS` | Clave SMTP o contraseña de aplicación | |
+| `MAIL_FROM` | Remitente de los mails | `Canchas Basket <tu-mail@gmail.com>` |
+| `FRONTEND_URL` | Dirección del frontend, para armar el link de verificación | `http://localhost:5173` |
 
-## 🔐 Variables de entorno
-
-Nunca se sube el `.env` al repositorio (está en `.gitignore`). Los archivos `.env.example` documentan cada variable.
-
-### Backend (`backend/.env`)
-
-| Variable | Obligatoria | Descripción | Ejemplo |
-|---|---|---|---|
-| `PORT` | no | Puerto del servidor (Render lo define solo) | `3000` |
-| `NODE_ENV` | no | `development` o `production` | `development` |
-| `APP_TIMEZONE` | no | Zona horaria para validar fechas/horas | `America/Argentina/Buenos_Aires` |
-| `MONGO_URI` | **sí** | Connection string de MongoDB | `mongodb+srv://usuario:clave@cluster0.xxxx.mongodb.net/canchas_basket` |
-| `CORS_ORIGINS` | sí | Orígenes permitidos, separados por coma | `http://localhost:5173,https://mi-app.vercel.app` |
-| `JWT_SECRET` | **sí** | Clave para firmar los tokens | generar con el comando de abajo |
-| `JWT_EXPIRES_IN` | no | Duración del token | `1d` |
-| `SMTP_HOST` | sí en producción | Servidor SMTP | `smtp.gmail.com` / `smtp-relay.brevo.com` |
-| `SMTP_PORT` | no | Puerto SMTP (587, 465 o 2525) | `587` |
-| `SMTP_USER` | sí en producción | Usuario SMTP | tu Gmail / login de Brevo |
-| `SMTP_PASS` | sí en producción | Contraseña de aplicación / SMTP key | — |
-| `MAIL_FROM` | no | Remitente de los mails | `"Canchas Basket <tu-mail@gmail.com>"` |
-| `FRONTEND_URL` | sí | URL del frontend (para el link de verificación) | `http://localhost:5173` |
-
-Generar un `JWT_SECRET` seguro:
+Para generar un `JWT_SECRET`:
 ```bash
 node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"
 ```
 
-**Mail en desarrollo:** si `SMTP_HOST` queda vacío, se usa una cuenta de prueba de [Ethereal](https://ethereal.email): el mail no llega a una casilla real, pero el link de verificación se imprime en la consola del backend.
+Sobre el mail: en desarrollo se puede dejar `SMTP_HOST` vacío. En ese caso se usa una cuenta de prueba de Ethereal; el mail no llega a ninguna casilla, pero el link de verificación aparece en la consola del backend, así que se puede seguir probando igual.
 
-**Gmail:** activá la verificación en 2 pasos y creá una *contraseña de aplicación* (Cuenta de Google → Seguridad → Contraseñas de aplicaciones). Usala en `SMTP_PASS`.
-**Brevo:** `SMTP_HOST=smtp-relay.brevo.com`, usuario y SMTP key desde *SMTP & API*. Si el hosting bloquea el 587, usá `SMTP_PORT=2525`.
+Con Gmail hay que activar la verificación en dos pasos y crear una contraseña de aplicación (en la cuenta de Google, Seguridad, Contraseñas de aplicaciones), que es la que va en `SMTP_PASS`. Con Brevo, el usuario y la clave están en la sección SMTP & API; la clave empieza con `xsmtpsib-`.
 
-### Frontend (`frontend/.env`)
+### Frontend
 
-| Variable | Descripción | Ejemplo |
+| Variable | Para qué sirve | Ejemplo |
 |---|---|---|
-| `VITE_API_URL` | URL base de la API (incluye `/api`) | `http://localhost:3000/api` |
+| `VITE_API_URL` | Dirección de la API, incluyendo `/api` | `http://localhost:3000/api` |
 
-## ☁️ Despliegue
+## Despliegue
 
-| Servicio | Configuración |
-|---|---|
-| **MongoDB Atlas** | Cluster M0 gratuito. En *IP Access List* se permite `0.0.0.0/0`, porque Render no tiene IP fija. |
-| **Render** (backend) | Web Service · Root Directory `backend` · Build `npm install` · Start `npm start` · Health check `/api/health` · instancia Free. Variables: las de la tabla del backend con `NODE_ENV=production`. |
-| **Vercel** (frontend) | Root Directory `frontend` · preset Vite · variable `VITE_API_URL=https://utn-tpfinal.onrender.com/api`. `vercel.json` redirige todas las rutas a `index.html` para que funcionen los links directos (ej. `/verify/:token`). |
+- Base de datos: un cluster gratuito de MongoDB Atlas. En la lista de IPs permitidas está `0.0.0.0/0`, porque Render no tiene una IP fija.
+- Backend en Render: Web Service con Root Directory `backend`, build `npm install`, start `npm start` y health check en `/api/health`, en la instancia gratuita. Las variables son las de la tabla de arriba, con `NODE_ENV=production`.
+- Frontend en Vercel: Root Directory `frontend`, preset de Vite y la variable `VITE_API_URL=https://utn-tpfinal.onrender.com/api`.
 
-- **CORS:** `CORS_ORIGINS` en Render incluye la URL de Vercel (sin `/` final). `FRONTEND_URL` también apunta a Vercel para que el link del mail abra la app desplegada.
-- **Mail:** el plan gratuito de Render bloquea los puertos SMTP 25, 465 y 587, por eso en producción se usa **Brevo por el puerto 2525** (`SMTP_PORT` es configurable). El remitente de `MAIL_FROM` debe estar verificado en Brevo.
-- **`VITE_API_URL`** se incrusta al compilar: si cambia, hay que redesplegar el frontend.
-- Cada `git push` a `main` redespliega automáticamente Render y Vercel.
+Algunas cosas que aprendí haciendo el deploy:
 
----
+- `CORS_ORIGINS` en Render tiene que tener la URL exacta de Vercel, sin la barra al final. Si no, el navegador bloquea todas las peticiones. `FRONTEND_URL` también apunta a Vercel; si no, el link del mail lleva a localhost.
+- El plan gratuito de Render bloquea los puertos de mail 25, 465 y 587, así que Gmail no funciona desde ahí. Por eso en producción uso Brevo por el puerto 2525. El puerto es una variable, así que no hubo que tocar el código. En Brevo hay que verificar el remitente y desactivar el bloqueo de IPs desconocidas, porque si no rechaza los envíos que salen de Render.
+- `VITE_API_URL` queda metida en el código al compilar el frontend. Si se cambia, hay que volver a desplegar en Vercel.
+- `vercel.json` redirige todas las rutas a `index.html`. Sin eso, abrir directamente un link como `/verify/<token>` da 404.
 
-## 📡 API
+Cada push a `main` vuelve a desplegar Render y Vercel automáticamente.
 
-URL base: `http://localhost:3000/api` (local) · `https://utn-tpfinal.onrender.com/api` (producción)
+## API
 
-### Formato de respuesta
+La URL base es `http://localhost:3000/api` en local y `https://utn-tpfinal.onrender.com/api` en producción.
 
-```jsonc
-// Éxito
-{ "success": true, "message": "Reserva creada", "data": { ... } }
-
-// Error
+Todas las respuestas tienen la misma forma. Si sale bien:
+```json
+{ "success": true, "message": "Reserva creada", "data": { } }
+```
+Si sale mal:
+```json
 { "success": false, "message": "Datos inválidos", "errors": [ { "field": "email", "msg": "El email no es válido" } ] }
 ```
+El campo `errors` solo aparece cuando hay errores de validación por campo.
 
-### Autenticación
-Las rutas marcadas con 🔒 requieren el header:
+Las rutas protegidas necesitan el token que devuelve el login, en el header:
 ```
 Authorization: Bearer <token>
 ```
-El token se obtiene en `POST /auth/login` y vence según `JWT_EXPIRES_IN`.
 
-### Endpoints
+En las tablas, "público" es sin token, "token" es con cualquier usuario logueado, "admin" es solo administradores y "dueño" es solo quien hizo la reserva.
 
-#### Health
-| Método | Ruta | Acceso | Descripción |
+### Health
+
+| Método | Ruta | Acceso | Qué hace |
 |---|---|---|---|
-| GET | `/health` | público | Estado de la API y de la conexión a la BD |
+| GET | `/health` | público | Indica si la API y la base de datos están funcionando |
 
-#### Auth
-| Método | Ruta | Acceso | Body | Descripción |
+### Autenticación
+
+| Método | Ruta | Acceso | Body | Qué hace |
 |---|---|---|---|---|
-| POST | `/auth/register` | público | `name, email, password` | Crea el usuario y envía el mail de activación → **201** |
-| GET | `/auth/verify/:token` | público | — | Activa la cuenta con el token del mail |
-| POST | `/auth/resend-verification` | público | `email` | Reenvía el link (respuesta neutra) |
-| POST | `/auth/login` | público | `email, password` | Devuelve `{ token, user }` |
-| GET | `/auth/me` | 🔒 | — | Usuario del token |
+| POST | `/auth/register` | público | `name`, `email`, `password` | Crea el usuario y manda el mail de activación (201) |
+| GET | `/auth/verify/:token` | público | | Activa la cuenta con el token del mail |
+| POST | `/auth/resend-verification` | público | `email` | Manda un link nuevo. Responde lo mismo exista o no el email, para no revelar quién está registrado. |
+| POST | `/auth/login` | público | `email`, `password` | Devuelve el token y los datos del usuario |
+| GET | `/auth/me` | token | | Devuelve el usuario logueado |
 
-#### Canchas
-| Método | Ruta | Acceso | Descripción |
+### Canchas
+
+| Método | Ruta | Acceso | Qué hace |
 |---|---|---|---|
-| GET | `/courts` | público | Listado. Query opcional: `type`, `surface`, `format`, `active`, `q` |
-| GET | `/courts/:id` | público | Detalle (con `createdBy` populado) |
-| GET | `/courts/:id/availability?date=YYYY-MM-DD` | público | Horario de la cancha y rangos ocupados del día |
-| POST | `/courts` | 🔒 admin | Crear → **201** |
-| PUT | `/courts/:id` | 🔒 admin | Editar (campos opcionales) |
-| DELETE | `/courts/:id` | 🔒 admin | Eliminar (**409** si tiene reservas futuras confirmadas) |
+| GET | `/courts` | público | Lista las canchas. Filtros opcionales: `type`, `surface`, `format`, `active`, `q` |
+| GET | `/courts/:id` | público | Detalle de una cancha |
+| GET | `/courts/:id/availability?date=YYYY-MM-DD` | público | Horario de la cancha y turnos ocupados ese día |
+| POST | `/courts` | admin | Crea una cancha (201) |
+| PUT | `/courts/:id` | admin | Edita una cancha. Se pueden mandar solo los campos que cambian. |
+| DELETE | `/courts/:id` | admin | Elimina una cancha. Si tiene reservas futuras confirmadas devuelve 409; en ese caso conviene desactivarla. |
 
-Body de cancha:
+Ejemplo de body para crear una cancha:
 ```json
 {
   "name": "Club Norte - Cancha 1",
@@ -263,18 +246,19 @@ Body de cancha:
 }
 ```
 
-#### Reservas
-| Método | Ruta | Acceso | Descripción |
-|---|---|---|---|
-| GET | `/reservations/me` | 🔒 | Mis reservas. Query opcional: `status` |
-| GET | `/reservations` | 🔒 admin | Todas. Query opcional: `status`, `date` |
-| GET | `/reservations/:id` | 🔒 dueño o admin | Detalle (con `court` y `user` populados) |
-| POST | `/reservations` | 🔒 | Crear → **201** |
-| PUT | `/reservations/:id` | 🔒 dueño | Editar (revalida reglas y recalcula precio) |
-| PATCH | `/reservations/:id/cancel` | 🔒 dueño | Cancelar (conserva el historial) |
-| DELETE | `/reservations/:id` | 🔒 dueño | Eliminar definitivamente |
+### Reservas
 
-Body de reserva (el usuario sale del token y el precio lo calcula el servidor):
+| Método | Ruta | Acceso | Qué hace |
+|---|---|---|---|
+| GET | `/reservations/me` | token | Mis reservas. Filtro opcional: `status` |
+| GET | `/reservations` | admin | Todas las reservas. Filtros opcionales: `status`, `date` |
+| GET | `/reservations/:id` | dueño o admin | Detalle de una reserva |
+| POST | `/reservations` | token | Crea una reserva (201) |
+| PUT | `/reservations/:id` | dueño | Edita una reserva. Se vuelven a controlar las reglas y se recalcula el precio. |
+| PATCH | `/reservations/:id/cancel` | dueño | Cancela la reserva pero la deja en el historial |
+| DELETE | `/reservations/:id` | dueño | Elimina la reserva |
+
+Ejemplo de body para crear una reserva. El usuario se toma del token y el precio lo calcula el servidor, así que no hace falta mandarlos (y si se mandan, se ignoran):
 ```json
 {
   "court": "<id de la cancha>",
@@ -286,42 +270,37 @@ Body de reserva (el usuario sale del token y el precio lo calcula el servidor):
 }
 ```
 
-### Códigos HTTP
+### Códigos de respuesta
 
-| Código | Cuándo |
-|---|---|
-| 200 / 201 | OK / recurso creado |
-| 400 | Validación fallida, id mal formado, regla de negocio (horario, duración, fecha pasada), link de verificación inválido |
-| 401 | Falta el token, token inválido o vencido, credenciales incorrectas |
-| 403 | Email sin verificar, no es admin, o el recurso es de otro usuario |
-| 404 | Recurso o ruta inexistente |
-| 409 | Email ya registrado, turno superpuesto, cancha con reservas futuras |
-| 502 | No se pudo enviar el mail de verificación |
-| 500 | Error interno (sin detalles en producción) |
+- 200 / 201: todo bien / se creó el recurso.
+- 400: datos inválidos, id mal formado, o una regla de negocio que no se cumple (horario, duración, fecha pasada). También cuando el link de verificación no sirve.
+- 401: falta el token, es inválido o venció, o el email y la contraseña no coinciden.
+- 403: el email no está verificado, el usuario no es admin, o la reserva es de otra persona.
+- 404: no existe el recurso o la ruta.
+- 409: el email ya está registrado, el turno se superpone con otro, o la cancha tiene reservas futuras.
+- 502: no se pudo enviar el mail de verificación.
+- 500: error inesperado. En producción no se muestran detalles.
 
-## 🧪 Postman
+## Postman
 
-En la carpeta [`postman/`](postman/):
+En la carpeta `postman` están la colección (`CanchasBasket.postman_collection.json`) y dos environments, uno para local y otro para producción.
 
-- `CanchasBasket.postman_collection.json`: 28 requests organizados en carpetas, con tests automáticos.
-- `CanchasBasket-Local.postman_environment.json` y `CanchasBasket-Produccion.postman_environment.json`.
+Para usarla:
+1. Importar los tres archivos en Postman.
+2. Elegir el environment y completar `email` y `password` con un usuario ya verificado. Para probar las canchas tiene que ser admin.
+3. Ejecutar Auth > Login. El token se guarda solo en la variable `token` y el resto de los requests lo usan automáticamente.
+4. Los requests de crear guardan el id en `courtId` y `reservationId`, así los siguientes ya saben con qué cancha o reserva trabajar.
+5. Para probar la verificación, copiar el token del link del mail en la variable `verificationToken`.
 
-**Uso**
-1. Importá la colección y los environments (*Import* → arrastrar los archivos).
-2. Elegí el environment y completá `email` y `password` con un usuario verificado (admin para probar canchas).
-3. Ejecutá **Auth → Login**: el token se guarda solo en la variable `token`, y toda la colección lo envía como `Bearer {{token}}`.
-4. Los requests "Crear" guardan `courtId` y `reservationId` para los siguientes.
-5. Para probar la verificación, copiá el token del link del mail en la variable `verificationToken`.
+Son 28 requests con tests, incluidos varios casos de error (400, 401, 404, 409). Se pueden correr todos en orden con el Collection Runner.
 
-Con el **Collection Runner** se puede ejecutar todo en orden; incluye casos de error (400, 401, 404, 409).
+## Seguridad
 
-## 🔒 Seguridad
-
-- Contraseñas hasheadas con **bcrypt**; nunca se devuelven en las respuestas.
-- **JWT** firmado con expiración, enviado como Bearer token.
-- Token de verificación aleatorio (`crypto`), guardado **hasheado** y de un solo uso.
-- Login bloqueado hasta verificar el email; mensaje genérico ante credenciales incorrectas.
-- Validación de todo input con express-validator; `matchedData()` descarta campos no permitidos (evita *mass assignment*).
-- Autorización por rol (admin) y por propiedad del recurso (dueño de la reserva).
-- CORS restringido a los orígenes configurados.
-- Variables sensibles solo en `.env` (fuera del repositorio).
+- Las contraseñas se guardan con bcrypt y nunca vuelven en ninguna respuesta.
+- El login devuelve un JWT firmado que vence, y se manda como Bearer token.
+- El token de verificación es aleatorio, se guarda hasheado en la base y se puede usar una sola vez.
+- No se puede iniciar sesión sin verificar el mail. Si el email o la contraseña están mal, el mensaje es el mismo en los dos casos, para no dar pistas.
+- Todo lo que entra se valida con express-validator, y los controllers usan `matchedData()` para quedarse solo con los campos permitidos. Así nadie puede mandar, por ejemplo, otro `user` o un `totalPrice` inventado.
+- Los permisos se controlan por rol (admin) y por dueño del recurso.
+- CORS solo acepta las páginas configuradas.
+- Las claves están solo en los `.env` y en los paneles de Render y Vercel, nunca en el repositorio.
