@@ -25,7 +25,7 @@ export const registerValidator = [
 
 export const loginValidator = [
   emailRule,
-  body('password').isString().notEmpty().withMessage('La contraseña es obligatoria'),
+  body('password').isString().withMessage('La contraseña es obligatoria').bail().notEmpty().withMessage('La contraseña es obligatoria'),
   validate,
 ];
 

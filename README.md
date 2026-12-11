@@ -8,9 +8,10 @@ Trabajo Final · UTN
 
 | Parte | URL |
 |---|---|
-| Frontend (Vercel) | _se completa en la Fase 6_ |
-| Backend (Render) | _se completa en la Fase 6_ |
-| Health check | _se completa en la Fase 6_ (`/api/health`) |
+| Frontend (Vercel) | https://utn-tpfinal-rxeb.vercel.app |
+| Backend (Render) | https://utn-tpfinal.onrender.com |
+| Health check | https://utn-tpfinal.onrender.com/api/health |
+| Repositorio | https://github.com/rodrigoblanco50-jpg/UTN-TPFINAL |
 
 > El backend en el plan gratuito de Render se "duerme" tras 15 minutos sin uso: la primera petición puede tardar ~50 segundos.
 
@@ -184,11 +185,24 @@ node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"
 |---|---|---|
 | `VITE_API_URL` | URL base de la API (incluye `/api`) | `http://localhost:3000/api` |
 
+## ☁️ Despliegue
+
+| Servicio | Configuración |
+|---|---|
+| **MongoDB Atlas** | Cluster M0 gratuito. En *IP Access List* se permite `0.0.0.0/0`, porque Render no tiene IP fija. |
+| **Render** (backend) | Web Service · Root Directory `backend` · Build `npm install` · Start `npm start` · Health check `/api/health` · instancia Free. Variables: las de la tabla del backend con `NODE_ENV=production`. |
+| **Vercel** (frontend) | Root Directory `frontend` · preset Vite · variable `VITE_API_URL=https://utn-tpfinal.onrender.com/api`. `vercel.json` redirige todas las rutas a `index.html` para que funcionen los links directos (ej. `/verify/:token`). |
+
+- **CORS:** `CORS_ORIGINS` en Render incluye la URL de Vercel (sin `/` final). `FRONTEND_URL` también apunta a Vercel para que el link del mail abra la app desplegada.
+- **Mail:** el plan gratuito de Render bloquea los puertos SMTP 25, 465 y 587, por eso en producción se usa **Brevo por el puerto 2525** (`SMTP_PORT` es configurable). El remitente de `MAIL_FROM` debe estar verificado en Brevo.
+- **`VITE_API_URL`** se incrusta al compilar: si cambia, hay que redesplegar el frontend.
+- Cada `git push` a `main` redespliega automáticamente Render y Vercel.
+
 ---
 
 ## 📡 API
 
-URL base: `http://localhost:3000/api` (local) · _URL de Render_ (producción)
+URL base: `http://localhost:3000/api` (local) · `https://utn-tpfinal.onrender.com/api` (producción)
 
 ### Formato de respuesta
 
