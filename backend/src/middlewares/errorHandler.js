@@ -34,10 +34,12 @@ export function errorHandler(err, req, res, next) {
     message = err.name === 'TokenExpiredError' ? 'El token expiró' : 'Token inválido';
   }
 
-  // Los errores 500 son bugs: se loguean y no se expone el detalle en producción
+  // Los errores 5xx se loguean. Si NO son AppError (o sea, son bugs inesperados),
+  // en producción no exponemos el detalle. Los AppError (ej. 502 "no se pudo enviar el mail")
+  // conservan su mensaje porque fue escrito para el usuario.
   if (status >= 500) {
     console.error('💥', err);
-    if (env.nodeEnv === 'production') message = 'Error interno del servidor';
+    if (env.nodeEnv === 'production' && !err.isOperational) message = 'Error interno del servidor';
   }
 
   const body = { success: false, message };
