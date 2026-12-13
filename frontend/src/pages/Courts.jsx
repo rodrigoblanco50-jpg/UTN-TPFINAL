@@ -70,7 +70,7 @@ export default function Courts() {
         </div>
       )}
       {!loading && !error && courts.length > 0 && (
-        <div className="grid">
+        <div className="court-list">
           {courts.map((c) => <CourtCard key={c._id} court={c} />)}
         </div>
       )}
