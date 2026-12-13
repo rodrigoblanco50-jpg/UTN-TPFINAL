@@ -6,6 +6,7 @@ import { addDays, hasStarted, nowInAppTz } from '../utils/dates.js';
 const MIN_HOURS = 1;
 const MAX_HOURS = 4;
 const MAX_DAYS_AHEAD = 60; // no se puede reservar con más de 60 días de anticipación
+export const CASH_DISCOUNT = 0.1; // 10% de descuento pagando en efectivo
 
 // ---------- Listados ----------
 export function listMine(userId, { status } = {}) {
@@ -31,8 +32,10 @@ export async function getReservation(id, user) {
 
 // ---------- Alta ----------
 export async function createReservation(data, userId) {
-  const { court, totalPrice } = await validateBooking(data);
-  return reservationRepository.create({ ...data, court: court._id, user: userId, totalPrice });
+  const { court, basePrice } = await validateBooking(data);
+  return reservationRepository.create({
+    ...data, court: court._id, user: userId, ...applyPayment(basePrice, data.paymentMethod),
+  });
 }
 
 // ---------- Edición (solo el dueño) ----------
@@ -48,8 +51,11 @@ export async function updateReservation(id, data, user) {
     startHour: data.startHour ?? reservation.startHour,
     endHour: data.endHour ?? reservation.endHour,
   };
-  const { court, totalPrice } = await validateBooking(merged, id);
-  return reservationRepository.updateById(id, { ...data, court: court._id, totalPrice });
+  const { court, basePrice } = await validateBooking(merged, id);
+  const paymentMethod = data.paymentMethod ?? reservation.paymentMethod;
+  return reservationRepository.updateById(id, {
+    ...data, court: court._id, ...applyPayment(basePrice, paymentMethod),
+  });
 }
 
 // ---------- Cancelación (solo el dueño): conserva el historial ----------
@@ -69,7 +75,7 @@ export async function deleteReservation(id, user) {
 
 // ================= Reglas de negocio =================
 
-// Valida un turno y calcula el precio. excludeId: al editar, no chocar consigo misma.
+// Valida un turno y calcula el precio de lista (horas x precio por hora). excludeId: al editar, no chocar consigo misma.
 async function validateBooking({ court: courtId, date, startHour, endHour }, excludeId) {
   const court = await courtRepository.findById(courtId);
   if (!court) throw AppError.notFound('Cancha no encontrada');
@@ -94,7 +100,17 @@ async function validateBooking({ court: courtId, date, startHour, endHour }, exc
     throw AppError.conflict(`La cancha ya está reservada entre ${overlap.startHour} y ${overlap.endHour} hs ese día`);
   }
 
-  return { court, totalPrice: hours * court.pricePerHour };
+  return { court, basePrice: hours * court.pricePerHour };
+}
+
+// Aplica el método de pago: en efectivo se descuenta un 10% (redondeado a pesos enteros).
+// Si la cancha es gratis (precio 0) no hace falta elegir método de pago.
+export function applyPayment(basePrice, paymentMethod) {
+  if (basePrice > 0 && !paymentMethod) {
+    throw AppError.badRequest('Elegí el método de pago: efectivo o transferencia');
+  }
+  const discount = paymentMethod === 'cash' ? Math.round(basePrice * CASH_DISCOUNT) : 0;
+  return { discount, totalPrice: basePrice - discount };
 }
 
 async function findOrFail(id) {

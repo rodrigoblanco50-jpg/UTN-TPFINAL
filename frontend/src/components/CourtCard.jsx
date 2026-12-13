@@ -1,10 +1,14 @@
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { LABELS, formatPrice, formatHour } from '../utils/format';
 import CourtImage from './CourtImage';
 
 export default function CourtCard({ court }) {
+  const navigate = useNavigate();
+  const url = `/courts/${court._id}`;
+
+  // Toda la tarjeta es clickeable; el botón "Ver cancha" sigue siendo el link accesible con teclado
   return (
-    <article className={`card court-card ${court.isActive ? '' : 'is-inactive'}`}>
+    <article className={`card court-card ${court.isActive ? '' : 'is-inactive'}`} onClick={() => navigate(url)}>
       {/* Copia decorativa de la foto: en hover se expande y queda de fondo de toda la tarjeta */}
       {court.imageUrl && (
         <div className="court-card__cover" style={{ backgroundImage: `url("${court.imageUrl}")` }} aria-hidden="true" />
@@ -21,8 +25,8 @@ export default function CourtCard({ court }) {
         <p className="muted">📍 {court.address}</p>
         <p className="muted">🕒 {formatHour(court.openingHour)} a {formatHour(court.closingHour)}</p>
         <div className="card__footer">
-          <span className="price">{formatPrice(court.pricePerHour)}<small>/hora</small></span>
-          <Link to={`/courts/${court._id}`} className="btn btn--primary btn--sm">Ver cancha</Link>
+          <span className="price">{formatPrice(court.pricePerHour)}{court.pricePerHour > 0 && <small>/hora</small>}</span>
+          <Link to={url} className="btn btn--primary btn--sm" onClick={(e) => e.stopPropagation()}>Ver cancha</Link>
         </div>
       </div>
     </article>

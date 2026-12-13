@@ -184,6 +184,7 @@ h3 { font-size: 1.05rem; }
    En celular la foto va arriba; desde 640px va al costado (layout horizontal). */
 .court-list { display: flex; flex-direction: column; gap: 18px; }
 .court-card {
+  cursor: pointer;
   position: relative; isolation: isolate;
   display: flex; flex-direction: column; overflow: hidden;
   border-left: 4px solid var(--c-blue);
@@ -252,12 +253,86 @@ h3 { font-size: 1.05rem; }
 .field__hint { color: var(--c-muted); font-size: 0.82rem; }
 .checkbox { display: flex; align-items: center; gap: 8px; cursor: pointer; font-weight: 500; }
 .checkbox input { width: 18px; height: 18px; accent-color: var(--c-blue); }
-.summary {
-  display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px;
-  padding: 14px 16px; border-radius: var(--radius-sm);
-  background: linear-gradient(135deg, var(--c-navy), var(--c-blue-dark)); color: var(--c-white);
+.capitalize { text-transform: capitalize; }
+
+/* ---------- Nueva reserva: formulario + tarjeta lateral (checkout) ---------- */
+/* Sin horario elegido el formulario va centrado y angosto; al elegirlo aparece la tarjeta al lado */
+.booking { display: grid; gap: 20px; max-width: 760px; margin-inline: auto; align-items: start; }
+.booking--with-summary { max-width: none; }
+
+.checkout {
+  display: flex; flex-direction: column; gap: 14px; padding: 22px;
+  background: linear-gradient(180deg, var(--c-navy) 0%, #0d1f57 100%); color: var(--c-white);
+  border-radius: var(--radius); box-shadow: var(--shadow-lg);
+  border-top: 4px solid var(--c-orange);
+  animation: checkout-in 0.35s ease-out;
 }
-.summary strong { color: var(--c-orange); font-size: 1.1rem; }
+@keyframes checkout-in { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+.checkout__title { font-size: 1.35rem; color: var(--c-white); }
+.checkout__rows { display: flex; flex-direction: column; gap: 10px; margin: 0; }
+.checkout__rows > div { display: flex; justify-content: space-between; gap: 12px; }
+.checkout__rows dt { color: var(--c-silver); }
+.checkout__rows dd { margin: 0; font-weight: 700; text-align: right; overflow-wrap: anywhere; }
+.checkout__sep { border-top: 1px solid rgb(196 203 214 / 0.25); padding-top: 10px; }
+.checkout__discount dd, .checkout__discount dt { color: #4ade80; }
+.checkout__total dt { color: var(--c-white); font-weight: 700; }
+.checkout__total dd { color: var(--c-orange); font-size: 1.45rem; font-weight: 800; }
+.checkout__label { font-weight: 700; margin-top: 4px; color: var(--c-white); }
+.checkout__hint { font-size: 0.82rem; color: var(--c-silver); }
+.checkout .field label { color: var(--c-white); }
+.checkout .field input { color: var(--c-text); } /* la tarjeta es oscura, pero los inputs son blancos */
+.checkout .field__error { color: #fca5a5; }
+.checkout__cancel { text-align: center; color: var(--c-silver); font-size: 0.9rem; }
+.checkout__cancel:hover { color: var(--c-white); }
+
+/* Botones de método de pago (funcionan como radio buttons) */
+.pay-options { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.pay-option {
+  position: relative; display: flex; flex-direction: column; align-items: center; gap: 4px;
+  padding: 14px 8px; border-radius: var(--radius-sm); cursor: pointer;
+  background: rgb(255 255 255 / 0.06); color: var(--c-white); font: inherit; font-weight: 700;
+  border: 2px solid rgb(196 203 214 / 0.3);
+  transition: transform 0.15s, border-color 0.15s, background-color 0.15s;
+}
+.pay-option:hover { transform: translateY(-2px); border-color: var(--c-silver); background: rgb(255 255 255 / 0.1); }
+.pay-option.is-active, .pay-option.is-active:hover {
+  border-color: var(--c-orange); background: rgb(249 115 22 / 0.22);
+  box-shadow: 0 0 0 3px rgb(249 115 22 / 0.25);
+}
+.pay-option.is-active::after { content: '✓'; position: absolute; top: 6px; left: 9px; color: var(--c-orange); font-weight: 800; }
+.pay-option__icon { font-size: 1.5rem; }
+.pay-option__tag {
+  position: absolute; top: -9px; right: -6px; padding: 2px 7px; border-radius: 999px;
+  background: #16a34a; color: var(--c-white); font-size: 0.72rem;
+}
+
+/* Cartel de la promo en efectivo */
+.promo {
+  display: flex; flex-direction: column; gap: 8px; padding: 14px;
+  border: 1px solid rgb(74 222 128 / 0.35); border-radius: var(--radius-sm);
+  background: rgb(22 163 74 / 0.12); transition: background-color 0.2s, border-color 0.2s;
+}
+.promo.is-applied { background: rgb(22 163 74 / 0.24); border-color: #4ade80; }
+.promo__tag {
+  align-self: flex-start; padding: 2px 10px; border-radius: 999px; font-size: 0.78rem; font-weight: 700;
+  background: rgb(74 222 128 / 0.2); color: #4ade80;
+}
+
+/* Teléfono con prefijo de país fijo */
+.phone-input { display: flex; }
+.phone-input__prefix {
+  display: flex; align-items: center; padding: 0 12px; white-space: nowrap; font-weight: 600;
+  background: var(--c-silver-light); color: var(--c-navy);
+  border: 1px solid var(--c-border); border-right: 0; border-radius: var(--radius-sm) 0 0 var(--radius-sm);
+}
+.field .phone-input input { border-radius: 0 var(--radius-sm) var(--radius-sm) 0; min-width: 0; }
+
+/* Detalle de cancha: barra con el horario elegido en la grilla */
+.pick-bar {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+  margin-top: 14px; padding: 14px 16px; border-radius: var(--radius-sm);
+  background: var(--c-blue-soft); border-left: 4px solid var(--c-blue);
+}
 
 /* ---------- Filtros ---------- */
 .filters { display: grid; gap: 10px; padding: 14px; margin-bottom: 20px; grid-template-columns: 1fr; align-items: center; }
@@ -411,6 +486,8 @@ h3 { font-size: 1.05rem; }
 
 /* Desktop */
 @media (min-width: 900px) {
+  .booking--with-summary { grid-template-columns: minmax(0, 1fr) 380px; }
+  .checkout { position: sticky; top: 84px; }
   .navbar__toggle { display: none; }
   .navbar__menu {
     display: flex; position: static; flex-direction: row; align-items: center;

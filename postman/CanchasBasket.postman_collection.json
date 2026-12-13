@@ -789,7 +789,7 @@
           "name": "Crear reserva",
           "request": {
             "method": "POST",
-            "description": "El usuario sale del token y el precio lo calcula el servidor. Reglas: 1 a 4 h, dentro del horario, no en el pasado, hasta 60 días, sin superposición. Guarda el id en `reservationId`.",
+            "description": "El usuario sale del token y el precio lo calcula el servidor. En efectivo (paymentMethod \"cash\") se aplica 10% de descuento. Reglas: 1 a 4 h, dentro del horario, no en el pasado, hasta 60 días, sin superposición. Guarda el id en `reservationId`.",
             "header": [
               {
                 "key": "Content-Type",
@@ -798,7 +798,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"court\": \"{{courtId}}\",\n  \"date\": \"{{tomorrow}}\",\n  \"startHour\": 18,\n  \"endHour\": 20,\n  \"players\": 10,\n  \"notes\": \"Traemos pelota\"\n}",
+              "raw": "{\n  \"court\": \"{{courtId}}\",\n  \"date\": \"{{tomorrow}}\",\n  \"startHour\": 18,\n  \"endHour\": 20,\n  \"firstName\": \"Rodrigo\",\n  \"lastName\": \"Blanco\",\n  \"phone\": \"+54 11 2345-6789\",\n  \"email\": \"{{email}}\",\n  \"paymentMethod\": \"cash\",\n  \"notes\": \"Traemos pelota\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -824,7 +824,8 @@
                   "pm.test('Status 201', () => pm.expect(pm.response.code).to.be.oneOf([201]));",
                   "pm.test('Formato { success, message }', () => { const j = pm.response.json(); pm.expect(j).to.have.property('success'); pm.expect(j).to.have.property('message'); });",
                   "pm.environment.set('reservationId', pm.response.json().data._id);",
-                  "pm.test('Cancha populada', () => pm.expect(pm.response.json().data.court).to.have.property('name'));"
+                  "pm.test('Cancha populada', () => pm.expect(pm.response.json().data.court).to.have.property('name'));",
+                  "pm.test('Efectivo: descuento del 10%', () => { const r = pm.response.json().data; pm.expect(r.discount).to.eql(Math.round((r.totalPrice + r.discount) * 0.1)); pm.expect(r.discount).to.be.above(0); });"
                 ]
               }
             }
@@ -843,7 +844,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"court\": \"{{courtId}}\",\n  \"date\": \"{{tomorrow}}\",\n  \"startHour\": 19,\n  \"endHour\": 21\n}",
+              "raw": "{\n  \"court\": \"{{courtId}}\",\n  \"date\": \"{{tomorrow}}\",\n  \"startHour\": 19,\n  \"endHour\": 21,\n  \"firstName\": \"Rodrigo\",\n  \"lastName\": \"Blanco\",\n  \"phone\": \"+54 11 2345-6789\",\n  \"email\": \"{{email}}\",\n  \"paymentMethod\": \"transfer\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -886,7 +887,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"court\": \"{{courtId}}\",\n  \"date\": \"{{tomorrow}}\",\n  \"startHour\": 8,\n  \"endHour\": 14\n}",
+              "raw": "{\n  \"court\": \"{{courtId}}\",\n  \"date\": \"{{tomorrow}}\",\n  \"startHour\": 8,\n  \"endHour\": 14,\n  \"firstName\": \"Rodrigo\",\n  \"lastName\": \"Blanco\",\n  \"phone\": \"+54 11 2345-6789\",\n  \"email\": \"{{email}}\",\n  \"paymentMethod\": \"transfer\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -1015,7 +1016,7 @@
           "name": "Editar reserva",
           "request": {
             "method": "PUT",
-            "description": "Campos opcionales: court, date, startHour, endHour, players, notes. Se revalidan las reglas y se recalcula el precio.",
+            "description": "Campos opcionales: court, date, startHour, endHour, firstName, lastName, phone, email, paymentMethod, notes. Se revalidan las reglas y se recalcula el precio.",
             "header": [
               {
                 "key": "Content-Type",

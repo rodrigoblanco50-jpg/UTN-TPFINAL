@@ -9,7 +9,9 @@ export default function Login() {
   const { login, isAuthenticated } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
-  const from = location.state?.from?.pathname || '/courts'; // a dónde volver después del login
+  // a dónde volver después del login (con la query, ej: la cancha y el horario elegidos)
+  const fromLoc = location.state?.from;
+  const from = fromLoc?.pathname ? fromLoc.pathname + (fromLoc.search || '') : '/courts';
 
   const [form, setForm] = useState({ email: '', password: '' });
   const [fieldErrors, setFieldErrors] = useState({});

@@ -21,14 +21,15 @@ Usuarios:
 - Iniciar y cerrar sesión. Hasta no verificar el mail no se puede entrar.
 
 Canchas:
-- Cualquiera puede ver el listado, filtrarlo (techada o descubierta, 3x3 o 5x5, solo disponibles, búsqueda por nombre o dirección) y ver el detalle con los horarios ocupados de cada día.
+- Cualquiera puede ver el listado, filtrarlo (techada o descubierta, 3x3 o 5x5, solo disponibles, búsqueda por nombre o dirección) y ver el detalle con los horarios ocupados de cada día. Desde ahí mismo se puede tocar un horario libre y pasar directo a reservarlo.
 - Solo un administrador puede crear, editar o eliminar canchas.
 
 Reservas:
 - Cada usuario puede crear reservas, verlas, editarlas, cancelarlas y eliminarlas, pero solo las suyas.
+- Al reservar se cargan nombre, apellido, teléfono y email (el email viene precargado con el de la cuenta) y se elige cómo se paga: efectivo o transferencia. Pagando en efectivo hay un 10% de descuento.
 - El administrador puede ver todas, filtradas por fecha o estado.
 
-Al reservar, el sistema controla que el turno no se pise con otro, que dure entre 1 y 4 horas, que esté dentro del horario de la cancha, que no sea en el pasado y que no sea con más de 60 días de anticipación. El precio lo calcula el servidor según las horas y el precio de la cancha, y queda fijo aunque después cambie el precio.
+Al reservar, el sistema controla que el turno no se pise con otro, que dure entre 1 y 4 horas, que esté dentro del horario de la cancha, que no sea en el pasado y que no sea con más de 60 días de anticipación. El precio lo calcula el servidor según las horas, el precio de la cancha y el método de pago, y queda fijo aunque después cambie el precio.
 
 ## Tecnologías
 
@@ -76,7 +77,7 @@ Hay tres colecciones:
 
 - User: `name`, `email` (único), `password` (guardada con bcrypt y nunca se devuelve), `role` (`user` o `admin`), `isVerified`, y el token de verificación guardado como hash, con su fecha de vencimiento.
 - Court: `name`, `address`, `type` (`indoor` / `outdoor`), `surface` (`parquet` / `cemento` / `sintetico`), `format` (`3x3` / `5x5`), `pricePerHour`, `openingHour`, `closingHour`, `imageUrl`, `isActive` y `createdBy`, que apunta al admin que la cargó.
-- Reservation: `court` y `user` (referencias a Court y User), `date` en formato `YYYY-MM-DD`, `startHour`, `endHour`, `players`, `notes`, `totalPrice` y `status` (`confirmed` o `cancelled`).
+- Reservation: `court` y `user` (referencias a Court y User), `date` en formato `YYYY-MM-DD`, `startHour`, `endHour`, los datos de contacto (`firstName`, `lastName`, `phone`, `email`), `notes`, `paymentMethod` (`cash` o `transfer`), `discount`, `totalPrice` (lo que se paga, ya con el descuento) y `status` (`confirmed` o `cancelled`).
 
 Un usuario puede tener muchas reservas y una cancha también. Las relaciones se completan con `populate()` en los repositorios.
 
@@ -258,14 +259,18 @@ Ejemplo de body para crear una cancha:
 | PATCH | `/reservations/:id/cancel` | dueño | Cancela la reserva pero la deja en el historial |
 | DELETE | `/reservations/:id` | dueño | Elimina la reserva |
 
-Ejemplo de body para crear una reserva. El usuario se toma del token y el precio lo calcula el servidor, así que no hace falta mandarlos (y si se mandan, se ignoran):
+Ejemplo de body para crear una reserva. El usuario se toma del token y el precio y el descuento los calcula el servidor, así que no hace falta mandarlos (y si se mandan, se ignoran). `paymentMethod` puede ser `cash` (10% de descuento) o `transfer`:
 ```json
 {
   "court": "<id de la cancha>",
   "date": "2026-12-20",
   "startHour": 18,
   "endHour": 20,
-  "players": 10,
+  "firstName": "Rodrigo",
+  "lastName": "Blanco",
+  "phone": "+54 11 2345-6789",
+  "email": "rodrigo@mail.com",
+  "paymentMethod": "cash",
   "notes": "Traemos pelota"
 }
 ```

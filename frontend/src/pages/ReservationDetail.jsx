@@ -69,9 +69,13 @@ export default function ReservationDetail() {
           <div><dt>Fecha</dt><dd>{formatDate(r.date)}</dd></div>
           <div><dt>Horario</dt><dd>{formatRange(r.startHour, r.endHour)}</dd></div>
           <div><dt>Duración</dt><dd>{r.endHour - r.startHour} h</dd></div>
-          <div><dt>Total</dt><dd className="price">{formatPrice(r.totalPrice)}</dd></div>
           {r.court && <div><dt>Formato</dt><dd>{LABELS.format[r.court.format]}</dd></div>}
-          {r.players && <div><dt>Jugadores</dt><dd>{r.players}</dd></div>}
+          {r.firstName && <div><dt>Jugador</dt><dd>{r.firstName} {r.lastName}</dd></div>}
+          {r.phone && <div><dt>Teléfono</dt><dd>{r.phone}</dd></div>}
+          {r.email && <div><dt>Email</dt><dd>{r.email}</dd></div>}
+          {r.paymentMethod && <div><dt>Pago</dt><dd>{LABELS.payment[r.paymentMethod]}</dd></div>}
+          {r.discount > 0 && <div><dt>Descuento efectivo</dt><dd>− {formatPrice(r.discount)}</dd></div>}
+          <div><dt>Total</dt><dd className="price">{formatPrice(r.totalPrice)}</dd></div>
           {!isOwner && r.user && <div><dt>Reservó</dt><dd>{r.user.name} · {r.user.email}</dd></div>}
         </dl>
         {r.notes && <p className="ticket__notes">📝 {r.notes}</p>}
