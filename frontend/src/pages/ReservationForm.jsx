@@ -61,13 +61,15 @@ export default function ReservationForm() {
       .get(id)
       .then(({ data: r }) => {
         setOriginal(r);
-        setForm({
+        // Las reservas hechas antes de agregar los datos de contacto no los tienen:
+        // en ese caso se sugieren los de la cuenta, igual que al crear
+        setForm((prev) => ({
           court: r.court?._id || '', date: r.date, startHour: r.startHour, endHour: r.endHour,
-          firstName: r.firstName ?? '', lastName: r.lastName ?? '',
+          firstName: r.firstName ?? prev.firstName, lastName: r.lastName ?? prev.lastName,
           // el prefijo se muestra aparte, así que lo sacamos del valor guardado
           phone: (r.phone ?? '').replace(PHONE_PREFIX, '').trim(),
-          email: r.email ?? '', paymentMethod: r.paymentMethod ?? '', notes: r.notes ?? '',
-        });
+          email: r.email ?? prev.email, paymentMethod: r.paymentMethod ?? '', notes: r.notes ?? '',
+        }));
       })
       .catch((err) => setError(getErrorMessage(err)))
       .finally(() => setLoadingReservation(false));

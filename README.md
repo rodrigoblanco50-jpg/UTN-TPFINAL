@@ -2,7 +2,7 @@
 
 Trabajo final de la UTN: una aplicación web para reservar canchas de básquet.
 
-La idea es simple. Te registrás, confirmás tu cuenta desde el mail que te llega, elegís una cancha, mirás qué horarios están libres ese día y reservás. Después podés cambiar el horario, cancelar o borrar la reserva. Las canchas las cargan los administradores, que además pueden ver las reservas de todos.
+La idea es simple: te registrás, confirmás la cuenta desde el mail que te llega, elegís una cancha, mirás qué horarios están libres ese día y reservás, eligiendo si pagás en efectivo o por transferencia. Después podés cambiar el horario, cancelar o borrar la reserva. Las canchas las cargan los administradores, que además pueden ver las reservas de todos.
 
 El proyecto está dividido en dos partes dentro del mismo repositorio: un backend en Node con Express y MongoDB, y un frontend en React con Vite.
 
@@ -26,7 +26,7 @@ Canchas:
 
 Reservas:
 - Cada usuario puede crear reservas, verlas, editarlas, cancelarlas y eliminarlas, pero solo las suyas.
-- Al reservar se cargan nombre, apellido, teléfono y email (el email viene precargado con el de la cuenta) y se elige cómo se paga: efectivo o transferencia. Pagando en efectivo hay un 10% de descuento.
+- Al reservar se cargan nombre, apellido, teléfono y email (el email viene precargado con el de la cuenta) y se elige cómo se paga: efectivo o transferencia. Pagando en efectivo hay un 10% de descuento. Si la cancha es gratis, no hace falta elegir cómo pagar.
 - El administrador puede ver todas, filtradas por fecha o estado.
 
 Al reservar, el sistema controla que el turno no se pise con otro, que dure entre 1 y 4 horas, que esté dentro del horario de la cancha, que no sea en el pasado y que no sea con más de 60 días de anticipación. El precio lo calcula el servidor según las horas, el precio de la cancha y el método de pago, y queda fijo aunque después cambie el precio.
@@ -62,7 +62,7 @@ TP-FINAL UTN/
 │       ├── context/              # AuthContext, la sesión del usuario
 │       ├── components/           # navbar, rutas protegidas, tarjetas, campos de formulario
 │       ├── pages/                # una por pantalla
-│       ├── utils/                # formatos, manejo de errores y el hook useAsync
+│       ├── utils/                # formatos, errores, selección de horarios y el hook useAsync
 │       └── styles/index.css
 └── postman/                      # colección y environments para probar la API
 ```
@@ -259,7 +259,7 @@ Ejemplo de body para crear una cancha:
 | PATCH | `/reservations/:id/cancel` | dueño | Cancela la reserva pero la deja en el historial |
 | DELETE | `/reservations/:id` | dueño | Elimina la reserva |
 
-Ejemplo de body para crear una reserva. El usuario se toma del token y el precio y el descuento los calcula el servidor, así que no hace falta mandarlos (y si se mandan, se ignoran). `paymentMethod` puede ser `cash` (10% de descuento) o `transfer`:
+Ejemplo de body para crear una reserva. El usuario se toma del token y el precio y el descuento los calcula el servidor, así que no hace falta mandarlos (y si se mandan, se ignoran). `paymentMethod` puede ser `cash` (10% de descuento) o `transfer`, y solo se puede omitir si la cancha es gratis:
 ```json
 {
   "court": "<id de la cancha>",
@@ -278,7 +278,7 @@ Ejemplo de body para crear una reserva. El usuario se toma del token y el precio
 ### Códigos de respuesta
 
 - 200 / 201: todo bien / se creó el recurso.
-- 400: datos inválidos, id mal formado, o una regla de negocio que no se cumple (horario, duración, fecha pasada). También cuando el link de verificación no sirve.
+- 400: datos inválidos, id mal formado, o una regla de negocio que no se cumple (horario, duración, fecha pasada, falta el método de pago). También cuando el link de verificación no sirve.
 - 401: falta el token, es inválido o venció, o el email y la contraseña no coinciden.
 - 403: el email no está verificado, el usuario no es admin, o la reserva es de otra persona.
 - 404: no existe el recurso o la ruta.
