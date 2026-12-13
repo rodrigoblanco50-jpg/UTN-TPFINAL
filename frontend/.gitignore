@@ -22,3 +22,11 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Variables de entorno (no subir)
+.env
+.env.local
+.env.*.local
+
+# Vercel
+.vercel

@@ -10,7 +10,10 @@ El proyecto está dividido en dos partes dentro del mismo repositorio: un backen
 
 - Aplicación: https://utn-tpfinal-rxeb.vercel.app
 - API: https://utn-tpfinal.onrender.com (estado en `/api/health`)
-- Repositorio: https://github.com/rodrigoblanco50-jpg/UTN-TPFINAL
+- Repositorio del backend: https://github.com/rodrigoblanco50-jpg/UTN-TPFINAL-backend
+- Repositorio del frontend: https://github.com/rodrigoblanco50-jpg/UTN-TPFINAL-frontend
+
+Este repositorio junta las dos partes en un solo lugar. Cada carpeta tiene además su propio README con más detalle.
 
 Ojo: el backend está en el plan gratuito de Render, que apaga el servicio después de 15 minutos sin uso. Si la página tarda en cargar las canchas la primera vez, es eso; en unos 50 segundos se despierta.
 
@@ -43,6 +46,7 @@ Frontend: React 19, Vite, React Router y Axios. Los estilos son CSS propio, sin 
 TP-FINAL UTN/
 ├── backend/
 │   ├── scripts/makeAdmin.js      # convierte un usuario en admin
+│   ├── postman/                  # colección y environments para probar la API
 │   └── src/
 │       ├── server.js             # revisa las variables, conecta la BD y levanta el servidor
 │       ├── app.js                # arma Express: middlewares, rutas y manejo de errores
@@ -64,7 +68,6 @@ TP-FINAL UTN/
 │       ├── pages/                # una por pantalla
 │       ├── utils/                # formatos, errores, selección de horarios y el hook useAsync
 │       └── styles/index.css
-└── postman/                      # colección y environments para probar la API
 ```
 
 El backend sigue una arquitectura en capas. Una petición entra por una ruta, pasa por los middlewares que correspondan (CORS, validación, autenticación, rol) y llega al controller. El controller no tiene lógica: le pasa los datos al service, que es donde están las reglas de negocio y los permisos, y el service usa el repository para leer o escribir en MongoDB.
@@ -288,7 +291,7 @@ Ejemplo de body para crear una reserva. El usuario se toma del token y el precio
 
 ## Postman
 
-En la carpeta `postman` están la colección (`CanchasBasket.postman_collection.json`) y dos environments, uno para local y otro para producción.
+En la carpeta `backend/postman` están la colección (`CanchasBasket.postman_collection.json`) y dos environments, uno para local y otro para producción.
 
 Para usarla:
 1. Importar los tres archivos en Postman.
