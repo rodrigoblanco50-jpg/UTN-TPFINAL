@@ -180,17 +180,20 @@ h3 { font-size: 1.05rem; }
 /* Grilla genérica (por si se usa en otras pantallas) */
 .grid { display: grid; gap: 18px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); }
 
-/* Fondo de la sección de canchas: la foto queda fija mientras se scrollea (background-attachment)
+/* Fondo con foto (Canchas, Detalle de cancha y Reservar; lo pone el layout PhotoBackground): la foto queda fija mientras se scrollea (background-attachment)
    y una capa azul encima para que se lean los textos. Va en ::before/::after recortados al bloque,
    así no tapa la navbar ni el footer. */
-.courts-bg { position: relative; isolation: isolate; min-height: calc(100vh - 130px); }
-.courts-bg::before, .courts-bg::after { content: ''; position: absolute; inset: 0; z-index: -1; }
-.courts-bg::before { z-index: -2; background: url('/img/courts-bg.jpg') 60% 55% / cover no-repeat fixed; /* encuadre en el jugador */ }
-.courts-bg::after {
+.photo-bg { position: relative; isolation: isolate; min-height: calc(100vh - 130px); }
+.photo-bg::before, .photo-bg::after { content: ''; position: absolute; inset: 0; z-index: -1; }
+.photo-bg::before { z-index: -2; background: url('/img/courts-bg.jpg') 60% 55% / cover no-repeat fixed; /* encuadre en el jugador */ }
+.photo-bg::after {
   background: linear-gradient(180deg, rgb(10 26 74 / 0.88) 0%, rgb(10 26 74 / 0.5) 30%, rgb(10 26 74 / 0.45) 70%, rgb(10 26 74 / 0.8) 100%);
 }
-.courts-bg .page__header h1 { color: var(--c-white); }
-.courts-bg .page__header .muted, .courts-bg .loader, .courts-bg .empty { color: var(--c-silver); }
+.photo-bg .page__header h1 { color: var(--c-white); }
+.photo-bg .page__header .muted, .photo-bg .loader, .photo-bg .empty { color: var(--c-silver); }
+.photo-bg .back-link { color: var(--c-white); }
+.photo-bg .back-link:hover { color: var(--c-orange); }
+.photo-bg .checkout { border: 1px solid rgb(196 203 214 / 0.25); } /* separa la tarjeta oscura del fondo */
 
 /* Listado de canchas: una tarjeta debajo de la otra, a todo el ancho.
    En celular la foto va arriba; desde 640px va al costado (layout horizontal). */

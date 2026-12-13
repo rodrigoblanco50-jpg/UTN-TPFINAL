@@ -1,6 +1,7 @@
 import { Route, Routes } from 'react-router-dom';
 import Navbar from './components/Navbar';
 import ProtectedRoute from './components/ProtectedRoute';
+import PhotoBackground from './components/PhotoBackground';
 import Home from './pages/Home';
 import Register from './pages/Register';
 import Login from './pages/Login';
@@ -29,15 +30,20 @@ export default function App() {
           <Route path="/login" element={<Login />} />
           <Route path="/check-email" element={<CheckEmail />} />
           <Route path="/verify/:token" element={<VerifyEmail />} />
-          <Route path="/courts" element={<Courts />} />
-          <Route path="/courts/:id" element={<CourtDetail />} />
+          {/* Páginas con la foto de fondo */}
+          <Route element={<PhotoBackground />}>
+            <Route path="/courts" element={<Courts />} />
+            <Route path="/courts/:id" element={<CourtDetail />} />
+          </Route>
 
           {/* Requieren sesión */}
           <Route element={<ProtectedRoute />}>
             <Route path="/reservations" element={<MyReservations />} />
-            <Route path="/reservations/new" element={<ReservationForm />} />
             <Route path="/reservations/:id" element={<ReservationDetail />} />
-            <Route path="/reservations/:id/edit" element={<ReservationForm />} />
+            <Route element={<PhotoBackground />}>
+              <Route path="/reservations/new" element={<ReservationForm />} />
+              <Route path="/reservations/:id/edit" element={<ReservationForm />} />
+            </Route>
           </Route>
 
           {/* Requieren sesión + rol admin */}
